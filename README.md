@@ -99,6 +99,26 @@ ar_tflite_threejs/
 
 ---
 
+## Deployment (GitHub Pages)
+
+The repository includes a GitHub Actions workflow (`.github/workflows/deploy.yml`) that automatically builds and deploys the app to GitHub Pages on every push to `main`.
+
+**One-time setup — enable GitHub Pages in your repository:**
+
+1. Push the code to GitHub.
+2. Go to your repository → **Settings** → **Pages**.
+3. Under *Build and deployment*, set **Source** to **GitHub Actions**.
+4. Save. The next push to `main` will trigger the workflow and publish the app.
+
+Once deployed, the app will be available at:
+```
+https://<your-github-username>.github.io/ar_tflite_threejs/
+```
+
+> **Camera access on GitHub Pages:** GitHub Pages serves content over HTTPS, which is required for `getUserMedia`. No extra configuration is needed.
+
+---
+
 ## License
 
 MIT
