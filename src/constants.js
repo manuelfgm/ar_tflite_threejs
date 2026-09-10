@@ -1,5 +1,5 @@
 // Classes from COCO-80 that map closest to "screen / monitor"
-export const TARGET_CLASSES = ['tv', 'laptop']
+export const TARGET_CLASSES = ['person']
 
 // How often to run COCO-SSD detection (milliseconds). 100ms = ~10 fps.
 export const DETECTION_INTERVAL_MS = 100
