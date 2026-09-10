@@ -9,6 +9,6 @@ export default defineConfig({
   base,
   plugins: [react()],
   optimizeDeps: {
-    exclude: ['@tensorflow/tfjs', '@tensorflow-models/coco-ssd'],
+    exclude: ['@tensorflow/tfjs', '@tensorflow/tfjs-tflite/dist/tf-tflite.fesm.js'],
   },
 })
