@@ -1,14 +1,8 @@
-// Classes from COCO-80 that map closest to "screen / monitor"
-export const TARGET_CLASSES = ['person']
+// How often to run body segmentation (milliseconds). 100ms = ~10 fps.
+export const SEGMENTATION_INTERVAL_MS = 100
 
-// How often to run COCO-SSD detection (milliseconds). 100ms = ~10 fps.
-export const DETECTION_INTERVAL_MS = 100
+// Minimum per-pixel confidence (0–1) to consider a pixel part of a person
+export const SEGMENTATION_THRESHOLD = 0.7
 
-// Maximum number of simultaneous detections to consider
-export const MAX_DETECTIONS = 5
-
-// Minimum confidence score to accept a detection
-export const MIN_SCORE = 0.5
-
-// Number of pre-allocated Three.js meshes (pool). Must be >= MAX_DETECTIONS.
-export const MESH_POOL_SIZE = MAX_DETECTIONS
+// RGBA tint applied to segmented (person) pixels
+export const MASK_COLOR = { r: 0, g: 255, b: 255, a: 120 }

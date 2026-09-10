@@ -1,7 +1,7 @@
 import { useState, useRef, useCallback } from 'react'
 import VideoCapture from './components/VideoCapture'
 import ARScene from './components/ARScene'
-import useObjectDetection from './hooks/useObjectDetection'
+import useBodySegmentation from './hooks/useBodySegmentation'
 import './App.css'
 
 export default function App() {
@@ -15,7 +15,8 @@ export default function App() {
     setCameraReady(true)
   }, [])
 
-  const detections = useObjectDetection(videoRef, cameraReady)
+  const segmentation = useBodySegmentation(videoRef, cameraReady)
+  const personDetected = !!segmentation
 
   return (
     <div className="ar-container" style={{ width: videoDimensions.width || '100vw', height: videoDimensions.height || '100vh' }}>
@@ -25,7 +26,7 @@ export default function App() {
       />
       {cameraReady && (
         <ARScene
-          detections={detections}
+          segmentation={segmentation}
           videoWidth={videoDimensions.width}
           videoHeight={videoDimensions.height}
           className="ar-canvas"
@@ -33,15 +34,12 @@ export default function App() {
       )}
       <div className="ar-hud">
         {!cameraReady && <p className="ar-status">Iniciando cámara...</p>}
-        {cameraReady && detections.length === 0 && (
-          <p className="ar-status">Buscando pantallas (TV / laptop)…</p>
+        {cameraReady && !personDetected && (
+          <p className="ar-status">Buscando personas…</p>
         )}
-        {detections.map((d, i) => (
-          <p key={i} className="ar-detection">
-            {d.class} — {(d.score * 100).toFixed(0)}%
-          </p>
-        ))}
+        {personDetected && <p className="ar-detection">Persona detectada</p>}
       </div>
     </div>
   )
 }
+
