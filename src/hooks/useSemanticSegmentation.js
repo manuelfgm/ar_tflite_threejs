@@ -5,7 +5,6 @@ import '@tensorflow/tfjs-backend-cpu'
 // pulls in a "tflite_task_library_client" module that Rollup can't resolve.
 import * as tflite from '@tensorflow/tfjs-tflite/dist/tf-tflite.fesm.js'
 import {
-  MODEL_URL,
   MODEL_INPUT_SIZE,
   NORMALIZE_INPUT,
   SEGMENTATION_INTERVAL_MS,
@@ -17,46 +16,69 @@ import {
 tflite.setWasmPath('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-tflite@0.0.1-alpha.10/dist/')
 
 /**
- * Loads the custom Cityscapes TFLite model (public/model/*.tflite) once and runs
- * semantic segmentation every SEGMENTATION_INTERVAL_MS ms against videoRef,
- * detecting all 19 classes the model was trained on (not just one target class).
+ * Loads a user-provided .tflite model (selected from the visitor's own device,
+ * never bundled with the app) and runs semantic segmentation every
+ * SEGMENTATION_INTERVAL_MS ms against videoRef, detecting every class the
+ * model was trained on (not just one target class).
  *
- * Returns: { imageData, classes } | null
- *   imageData — RGBA ImageData (same size as the video) colored per Cityscapes class, ready for `ctx.putImageData`
- *   classes   — array of class names currently visible in the frame
+ * Returns: { imageData, classes, modelStatus, error } where:
+ *   imageData   — RGBA ImageData (same size as the video), or null before a model is loaded
+ *   classes     — array of class names currently visible in the frame
+ *   modelStatus — 'idle' | 'loading' | 'ready' | 'error'
+ *   error       — error message when modelStatus === 'error'
  *
  * @param {React.RefObject<HTMLVideoElement>} videoRef
  * @param {boolean} enabled
  * @param {number} videoWidth
  * @param {number} videoHeight
+ * @param {File|null} modelFile — .tflite file selected by the user via <input type="file">
  */
-export default function useSemanticSegmentation(videoRef, enabled, videoWidth, videoHeight) {
+export default function useSemanticSegmentation(videoRef, enabled, videoWidth, videoHeight, modelFile) {
   const [result, setResult] = useState(null)
+  const [modelStatus, setModelStatus] = useState('idle')
+  const [error, setError] = useState(null)
   const modelRef = useRef(null)
   const intervalRef = useRef(null)
   const busyRef = useRef(false)
 
-  // Load model on mount
+  // (Re)load the model whenever the user picks a new file
   useEffect(() => {
     let cancelled = false
+    modelRef.current = null
+    setResult(null)
+
+    if (!modelFile) {
+      setModelStatus('idle')
+      return
+    }
 
     async function loadModel() {
+      setModelStatus('loading')
+      setError(null)
       await tf.ready()
-      const model = await tflite.loadTFLiteModel(MODEL_URL)
+      const buffer = await modelFile.arrayBuffer()
+      const model = await tflite.loadTFLiteModel(buffer)
       if (!cancelled) {
         modelRef.current = model
+        setModelStatus('ready')
         console.info('[useSemanticSegmentation] Model loaded. tf.memory:', tf.memory())
       }
     }
 
-    loadModel().catch((err) => console.error('[useSemanticSegmentation] Load error:', err))
+    loadModel().catch((err) => {
+      console.error('[useSemanticSegmentation] Load error:', err)
+      if (!cancelled) {
+        setModelStatus('error')
+        setError(err.message ?? String(err))
+      }
+    })
 
     return () => {
       cancelled = true
       modelRef.current = null
       tf.disposeVariables()
     }
-  }, [])
+  }, [modelFile])
 
   // Start / stop segmentation loop
   useEffect(() => {
@@ -144,5 +166,5 @@ export default function useSemanticSegmentation(videoRef, enabled, videoWidth, v
     }
   }, [enabled, videoRef, videoWidth, videoHeight])
 
-  return result
+  return { imageData: result?.imageData ?? null, classes: result?.classes ?? [], modelStatus, error }
 }

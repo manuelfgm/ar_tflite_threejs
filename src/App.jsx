@@ -8,6 +8,7 @@ export default function App() {
   const videoRef = useRef(null)
   const [videoDimensions, setVideoDimensions] = useState({ width: 0, height: 0 })
   const [cameraReady, setCameraReady] = useState(false)
+  const [modelFile, setModelFile] = useState(null)
 
   const handleVideoReady = useCallback((ref, width, height) => {
     videoRef.current = ref.current
@@ -15,11 +16,16 @@ export default function App() {
     setCameraReady(true)
   }, [])
 
-  const segmentation = useSemanticSegmentation(
+  const handleModelChange = useCallback((event) => {
+    setModelFile(event.target.files?.[0] ?? null)
+  }, [])
+
+  const { imageData, classes, modelStatus, error } = useSemanticSegmentation(
     videoRef,
     cameraReady,
     videoDimensions.width,
     videoDimensions.height,
+    modelFile,
   )
 
   return (
@@ -30,7 +36,7 @@ export default function App() {
       />
       {cameraReady && (
         <ARScene
-          imageData={segmentation?.imageData}
+          imageData={imageData}
           videoWidth={videoDimensions.width}
           videoHeight={videoDimensions.height}
           className="ar-canvas"
@@ -38,15 +44,23 @@ export default function App() {
       )}
       <div className="ar-hud">
         {!cameraReady && <p className="ar-status">Iniciando cámara...</p>}
-        {cameraReady && !segmentation && (
+        <label className="ar-model-picker">
+          Modelo (.tflite):
+          <input type="file" accept=".tflite" onChange={handleModelChange} />
+        </label>
+        {modelStatus === 'idle' && <p className="ar-status">Selecciona un modelo .tflite de tu dispositivo</p>}
+        {modelStatus === 'loading' && <p className="ar-status">Cargando modelo…</p>}
+        {modelStatus === 'error' && <p className="ar-status ar-error">Error al cargar el modelo: {error}</p>}
+        {modelStatus === 'ready' && classes.length === 0 && (
           <p className="ar-status">Analizando escena…</p>
         )}
-        {segmentation?.classes.map((cls) => (
+        {classes.map((cls) => (
           <p key={cls} className="ar-detection">{cls}</p>
         ))}
       </div>
     </div>
   )
 }
+
 
 

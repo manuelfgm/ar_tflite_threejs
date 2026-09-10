@@ -1,9 +1,5 @@
-// Custom TFLite semantic segmentation model (DeepLabV3+ / MobileNet, trained on Cityscapes).
-// `import.meta.env.BASE_URL` keeps this working both in dev ('/') and on GitHub
-// Pages (where the app is served from a '/ar_tflite_threejs/' sub-path).
-export const MODEL_URL = `${import.meta.env.BASE_URL}model/containerV8_deeplabv3plus_mobilenet_cityscapes_os16_fp16_640x640.tflite`
-
-// Square input resolution expected by the model (from its filename: 640x640)
+// Square input resolution expected by the model (e.g. 640x640 for the
+// DeepLabV3+/MobileNet Cityscapes model this app was built around)
 export const MODEL_INPUT_SIZE = 640
 
 // How the model was normalized during training/export. Most Cityscapes
